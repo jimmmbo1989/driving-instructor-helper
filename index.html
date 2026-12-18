@@ -1,0 +1,1099 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#153a35">
+  <title>Driving Instructor Helper</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #1c302c;
+      --muted: #64736e;
+      --green: #245b50;
+      --green-dark: #153a35;
+      --mint: #e8f1ed;
+      --paper: #fffefa;
+      --line: #dce4df;
+      --coral: #b94d3b;
+      --shadow: 0 12px 32px rgb(21 58 53 / 8%);
+      font-family: "Segoe UI", Arial, sans-serif;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      min-height: 100vh;
+      color: var(--ink);
+      background: #e8ece8;
+    }
+
+    button, input, textarea { font: inherit; }
+    button { cursor: pointer; }
+
+    .topbar {
+      width: min(100%, 430px);
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      padding: 16px;
+      color: white;
+      background: var(--green-dark);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    .brand-mark {
+      display: grid;
+      width: 36px;
+      height: 36px;
+      flex: 0 0 36px;
+      place-items: center;
+      border-radius: 12px;
+      color: var(--green-dark);
+      background: #dcebdd;
+    }
+
+    .topbar button {
+      min-height: 44px;
+      padding: 8px;
+      border: 0;
+      color: white;
+      background: transparent;
+      font-weight: 600;
+    }
+
+    main {
+      width: min(calc(100% - 24px), 402px);
+      margin: 0 auto;
+      padding: 24px 0 64px;
+    }
+
+    .page { display: none; }
+    .page.active { display: block; }
+
+    .eyebrow {
+      margin: 0 0 8px;
+      color: var(--green);
+      font-size: .78rem;
+      font-weight: 800;
+      letter-spacing: .12em;
+      text-transform: uppercase;
+    }
+
+    h1, h2, h3, p { margin-top: 0; }
+    h1 {
+      margin-bottom: 12px;
+      font-size: clamp(2rem, 5vw, 3.2rem);
+      letter-spacing: -.04em;
+    }
+
+    h2 { margin-bottom: 8px; font-size: 1.55rem; }
+    h3 { margin-bottom: 6px; }
+    .intro, .muted { color: var(--muted); line-height: 1.6; }
+    .intro { max-width: 620px; font-size: 1.05rem; }
+
+    .welcome {
+      padding: clamp(26px, 6vw, 56px);
+      border: 1px solid var(--line);
+      border-radius: 24px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .welcome::after {
+      display: block;
+      height: 8px;
+      margin-top: 35px;
+      border-radius: 8px;
+      background: linear-gradient(90deg, #245b50 0 38%, #bdd6c4 38% 68%, #e8c89f 68%);
+      content: "";
+    }
+
+    .button-row, .grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 14px;
+      margin-top: 28px;
+    }
+
+    .feature-button, .location-button {
+      display: flex;
+      min-height: 82px;
+      align-items: center;
+      gap: 15px;
+      padding: 18px;
+      border: 1px solid var(--line);
+      border-radius: 16px;
+      color: var(--ink);
+      background: white;
+      text-align: left;
+      transition: transform .15s ease, border-color .15s ease, box-shadow .15s ease;
+    }
+
+    .feature-button:hover, .location-button:hover {
+      transform: translateY(-2px);
+      border-color: #9dbbb0;
+      box-shadow: var(--shadow);
+    }
+
+    .feature-button { min-height: 108px; font-size: 1.1rem; font-weight: 700; }
+    .feature-icon {
+      display: grid;
+      width: 46px;
+      height: 46px;
+      flex: 0 0 46px;
+      place-items: center;
+      border-radius: 14px;
+      background: var(--mint);
+      font-size: 1.4rem;
+    }
+
+    .page-heading {
+      display: flex;
+      align-items: flex-start;
+      flex-direction: column;
+      gap: 16px;
+      margin-bottom: 24px;
+    }
+
+    .primary, .secondary, .danger {
+      min-height: 44px;
+      padding: 10px 16px;
+      border: 0;
+      border-radius: 11px;
+      font-weight: 700;
+    }
+
+    .primary { color: white; background: var(--green); }
+    .primary:hover { background: var(--green-dark); }
+    .secondary { color: var(--green-dark); background: var(--mint); }
+    .secondary-strong { color: white; background: var(--green); }
+    .secondary-strong:hover { background: var(--green-dark); }
+    .danger { color: var(--coral); background: #fae9e5; }
+
+    .panel {
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      background: var(--paper);
+      box-shadow: var(--shadow);
+    }
+
+    .checklist-group { margin-top: 20px; }
+    .checklist-group + .checklist-group { margin-top: 18px; }
+    .checklist-group h2 { margin-bottom: 16px; }
+    .checklist-group h3 { margin: 0 0 10px; color: var(--green); }
+    .check-list { display: grid; gap: 9px; margin: 0; padding: 0; list-style: none; }
+    .check-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+      padding: 13px 15px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      line-height: 1.5;
+    }
+    .check-item input {
+      width: 19px;
+      height: 19px;
+      flex: 0 0 19px;
+      margin: 2px 0 0;
+      accent-color: var(--green);
+    }
+    .check-item input:checked + span { color: var(--muted); text-decoration: line-through; }
+    .location-button { min-height: 75px; font-weight: 700; }
+    .location-button.selected { border-color: var(--green); background: var(--mint); }
+    .location-list { display: grid; grid-template-columns: 1fr; gap: 14px; margin-top: 20px; }
+    .location-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto 52px; gap: 8px; align-items: stretch; }
+    .location-entry .location-button { width: 100%; min-width: 0; justify-content: space-between; overflow-wrap: anywhere; }
+    .location-entry .location-button span:last-child { color: var(--muted); font-size: 1.3rem; }
+    .favorite-button {
+      min-width: 48px;
+      min-height: 48px;
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      color: #80651f;
+      background: white;
+      font-size: 1.4rem;
+    }
+    .favorite-button[aria-pressed="true"] { border-color: #e4c867; background: #fff5cf; }
+    .location-form { margin-top: 18px; }
+    .location-form[hidden] { display: none; }
+    .field { display: flex; flex-direction: column; gap: 7px; }
+    .field label { color: #43564f; font-size: .9rem; font-weight: 700; }
+    .field input, .field textarea {
+      width: 100%;
+      padding: 11px 12px;
+      border: 1px solid #cbd6d0;
+      border-radius: 10px;
+      color: var(--ink);
+      background: white;
+    }
+    .field textarea { min-height: 132px; resize: vertical; }
+    .field input:focus, .field textarea:focus { border-color: var(--green); outline: 3px solid rgb(36 91 80 / 13%); }
+    .form-actions, .button-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+    .form-actions { margin-top: 17px; }
+    .button-actions { justify-content: flex-start; }
+    .back-button {
+      margin: 0 0 18px;
+      padding: 0;
+      border: 0;
+      color: var(--green);
+      background: transparent;
+      font-weight: 700;
+    }
+    .status.error { color: #a33225; }
+    .empty {
+      grid-column: 1 / -1;
+      padding: 24px;
+      border: 1px dashed #b9c9c1;
+      border-radius: 16px;
+      color: var(--muted);
+      background: #fafbf8;
+      line-height: 1.6;
+    }
+    .suggestion-list { display: grid; gap: 12px; margin-top: 18px; }
+    .suggestion-card {
+      padding: 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: white;
+      line-height: 1.55;
+      overflow-wrap: anywhere;
+      white-space: pre-wrap;
+    }
+    .address-list { display: grid; gap: 10px; margin-top: 18px; }
+    .address-entry { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; align-items: stretch; }
+    .address-button {
+      display: flex;
+      width: 100%;
+      min-height: 60px;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      padding: 14px 16px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      color: var(--ink);
+      background: white;
+      text-align: left;
+      overflow-wrap: anywhere;
+    }
+    .entry-edit-button { min-width: 72px; min-height: 48px; align-self: center; }
+    .address-button:hover { border-color: #9dbbb0; box-shadow: var(--shadow); }
+    .address-hint { flex: 0 0 auto; color: var(--green); font-size: .85rem; font-weight: 700; }
+    .map-backdrop {
+      position: fixed;
+      z-index: 10;
+      inset: 0;
+      display: grid;
+      place-items: center;
+      padding: 20px;
+      background: rgb(15 31 28 / 58%);
+    }
+    .map-backdrop[hidden] { display: none; }
+    .map-dialog {
+      width: min(100%, 440px);
+      padding: 24px;
+      border: 1px solid var(--line);
+      border-radius: 20px;
+      background: var(--paper);
+      box-shadow: 0 24px 70px rgb(0 0 0 / 25%);
+    }
+    .map-choices { display: grid; gap: 10px; margin: 18px 0; }
+    .map-choice {
+      display: flex;
+      min-height: 50px;
+      align-items: center;
+      padding: 12px 14px;
+      border: 1px solid var(--line);
+      border-radius: 11px;
+      color: var(--green-dark);
+      background: white;
+      font-weight: 700;
+      text-decoration: none;
+    }
+    .map-choice:hover { border-color: var(--green); background: var(--mint); }
+    .privacy-note {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-left: 4px solid #c29a52;
+      border-radius: 8px;
+      color: #51462e;
+      background: #faf3e4;
+      font-size: .9rem;
+      line-height: 1.55;
+    }
+
+    .status { min-height: 1.3em; margin: 18px 0 0; color: var(--muted); font-size: .9rem; }
+    .small { font-size: .88rem; }
+
+    @media (max-width: 680px) {
+      .map-backdrop { align-items: end; padding: 0; }
+      .map-dialog { width: 100%; padding: 24px 20px max(24px, env(safe-area-inset-bottom)); border-radius: 20px 20px 0 0; }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand"><span class="brand-mark" aria-hidden="true"><svg width="26" height="26" viewBox="0 0 32 32" focusable="false"><path d="m3 8 8-3 10 3 8-3v19l-8 3-10-3-8 3z" fill="none" stroke="#245b50" stroke-linejoin="round" stroke-width="1.7"/><path d="M11 5v19m10-16v19" fill="none" stroke="#245b50" stroke-width="1.5"/><path d="M16 10c-2.2 0-4 1.8-4 4 0 3 4 7.2 4 7.2s4-4.2 4-7.2c0-2.2-1.8-4-4-4Z" fill="#153a35"/><circle cx="16" cy="14" r="1.3" fill="#dcebdd"/></svg></span> Driving Instructor Helper</div>
+    <button id="homeButton" type="button">Home</button>
+  </header>
+
+  <main>
+    <section class="page active" id="welcomePage" aria-labelledby="welcomeTitle">
+      <div class="welcome">
+        <p class="eyebrow">Your lesson companion</p>
+        <h1 id="welcomeTitle">Home</h1>
+        <div class="button-row">
+          <button class="feature-button" type="button" data-page="onboardingPage">
+            <span class="feature-icon" aria-hidden="true">✓</span><span>On Boarding</span>
+          </button>
+          <button class="feature-button" type="button" data-page="locationsPage">
+            <span class="feature-icon" aria-hidden="true">📍</span><span>Locations</span>
+          </button>
+          <button class="feature-button" type="button" data-page="featuresPage">
+            <span class="feature-icon" aria-hidden="true">＋</span><span>Request Feature</span>
+          </button>
+        </div>
+      </div>
+    </section>
+
+    <section class="page" id="onboardingPage" aria-labelledby="onboardingTitle">
+      <div class="page-heading">
+        <div><p class="eyebrow">New student checklist</p><h1 id="onboardingTitle">On Boarding</h1></div>
+        <button class="secondary secondary-strong" id="resetChecklist" type="button">Reset checklist</button>
+      </div>
+
+      <section class="panel checklist-group" aria-labelledby="preChecksTitle">
+        <h2 id="preChecksTitle">Pre-Checks</h2>
+        <h3>Get Details</h3>
+        <ol class="check-list">
+          <li><label class="check-item"><input type="checkbox"><span>1. Last 8 characters of driving licence number</span></label></li>
+          <li><label class="check-item"><input type="checkbox"><span>2. Licence check code</span></label></li>
+          <li><label class="check-item"><input type="checkbox"><span>3. Check licence on DVLA website</span></label></li>
+        </ol>
+      </section>
+
+      <section class="panel checklist-group" aria-labelledby="onTheDayTitle">
+        <h2 id="onTheDayTitle">On The Day</h2>
+        <h3>Checks</h3>
+        <ol class="check-list">
+          <li><label class="check-item"><input type="checkbox"><span>1. Driving licence</span></label></li>
+          <li><label class="check-item"><input type="checkbox"><span>2. Eye sight</span></label></li>
+          <li><label class="check-item"><input type="checkbox"><span>3. Footwear</span></label></li>
+          <li><label class="check-item"><input type="checkbox"><span>4. Previous experience</span></label></li>
+        </ol>
+      </section>
+    </section>
+
+    <section class="page" id="featuresPage" aria-labelledby="featuresTitle">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">Help shape the app</p>
+          <h1 id="featuresTitle">Requested Features</h1>
+        </div>
+      </div>
+      <form class="panel" id="featureSuggestionForm">
+        <div class="field">
+          <label for="featureSuggestion">What feature would you like to suggest?</label>
+          <textarea id="featureSuggestion" name="suggestion" maxlength="1000" required placeholder="Share your idea..."></textarea>
+        </div>
+        <div class="form-actions">
+          <button class="primary" id="submitFeatureSuggestion" type="submit">Add Feature</button>
+        </div>
+      </form>
+      <p class="status" id="featureSuggestionStatus" role="status" aria-live="polite"></p>
+      <div class="suggestion-list" id="featureSuggestionList"></div>
+    </section>
+
+    <section class="page" id="locationsPage" aria-labelledby="locationsTitle">
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow">FIND IT HERE</p>
+          <h1 id="locationsTitle">Locations</h1>
+        </div>
+        <div class="button-actions">
+          <button class="secondary secondary-strong" id="refreshLocations" type="button">Refresh</button>
+          <button class="primary" id="showAddLocation" type="button">＋ Add Location</button>
+        </div>
+      </div>
+      <form class="panel location-form" id="locationForm" hidden>
+        <h2 id="locationFormTitle">Add a location</h2>
+        <div class="field">
+          <label for="locationName">Location name</label>
+          <input id="locationName" name="name" maxlength="100" required autocomplete="off" placeholder="For example, town centre car park">
+        </div>
+        <div class="form-actions">
+          <button class="primary" id="submitLocation" type="submit">Add location</button>
+          <button class="secondary" id="cancelAddLocation" type="button">Cancel</button>
+        </div>
+      </form>
+      <p class="status" id="locationStatus" role="status" aria-live="polite">Configure Supabase to load shared locations.</p>
+      <div class="location-list" id="locationList"></div>
+    </section>
+
+    <section class="page" id="locationCategoriesPage" aria-labelledby="locationCategoriesTitle">
+      <button class="back-button" id="backToLocations" type="button">← Back to Locations</button>
+      <p class="eyebrow">Lesson planning</p>
+      <h1 id="locationCategoriesTitle">Practice categories</h1>
+      <p class="intro" id="selectedLocationName"></p>
+      <div class="grid" id="categoryList">
+        <button class="location-button" type="button" data-category="Car Parks">Car Parks</button>
+        <button class="location-button" type="button" data-category="Nursery Routes">Nursery Routes</button>
+        <button class="location-button" type="button" data-category="Roundabouts">Roundabouts</button>
+        <button class="location-button" type="button" data-category="DVSA Centre">DVSA Centre</button>
+        <button class="location-button" type="button" data-category="Dual Carriageway">Dual Carriageway</button>
+        <button class="location-button" type="button" data-category="20mph Zone">20mph Zone</button>
+        <button class="location-button" type="button" data-category="Toilets">Toilets</button>
+      </div>
+      <p class="status" id="categorySelection" aria-live="polite"></p>
+    </section>
+
+    <section class="page" id="locationEntriesPage" aria-labelledby="locationEntriesTitle">
+      <button class="back-button" id="backToCategories" type="button">← Back to categories</button>
+      <div class="page-heading">
+        <div>
+          <p class="eyebrow" id="entryCategoryLabel"></p>
+          <h1 id="locationEntriesTitle">Locations</h1>
+          <p class="intro" id="entryLocationLabel"></p>
+        </div>
+        <div class="button-actions">
+          <button class="secondary" id="refreshEntries" type="button">Refresh</button>
+          <button class="primary" id="showAddEntry" type="button"></button>
+        </div>
+      </div>
+      <form class="panel location-form" id="entryForm" hidden>
+        <h2 id="entryFormTitle">Add an address</h2>
+        <div class="field">
+          <label for="entryAddress">Address</label>
+          <input id="entryAddress" name="address" maxlength="250" required autocomplete="street-address" placeholder="Enter a full address or place name">
+        </div>
+        <div class="form-actions">
+          <button class="primary" id="submitEntry" type="submit">Add address</button>
+          <button class="secondary" id="cancelAddEntry" type="button">Cancel</button>
+        </div>
+      </form>
+      <p class="status" id="entryStatus" role="status" aria-live="polite"></p>
+      <div class="address-list" id="entryList"></div>
+    </section>
+  </main>
+
+  <div class="map-backdrop" id="mapChooser" hidden>
+    <section class="map-dialog" role="dialog" aria-modal="true" aria-labelledby="mapChooserTitle">
+      <h2 id="mapChooserTitle">Open address in a map</h2>
+      <p class="muted" id="mapAddress"></p>
+      <div class="map-choices">
+        <a class="map-choice" id="googleMapsLink" target="_blank" rel="noopener noreferrer">Google Maps</a>
+        <a class="map-choice" id="wazeLink" target="_blank" rel="noopener noreferrer">Waze</a>
+        <a class="map-choice" id="appleMapsLink" target="_blank" rel="noopener noreferrer">Apple Maps</a>
+        <a class="map-choice" id="what3WordsLink" target="_blank" rel="noopener noreferrer">what3words</a>
+      </div>
+      <p class="muted small">If a map app is installed, your phone may open it; otherwise, the map may open in a browser.</p>
+      <button class="secondary" id="closeMapChooser" type="button">Close</button>
+    </section>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      var SUPABASE_URL = "https://fmtngvoqddmeadakwbga.supabase.co";
+      var SUPABASE_PUBLISHABLE_KEY = "sb_publishable_PMuKu7WSXuK2_IO-mQzKEw_vct-8Gzs";
+      var FAVORITES_KEY = "drivingInstructorHelper.favorites.v1";
+      var MAX_SUGGESTION_LENGTH = 1000;
+      var CATEGORIES = ["Car Parks", "Nursery Routes", "Roundabouts", "DVSA Centre", "Dual Carriageway", "20mph Zone", "Toilets"];
+      var locations = [];
+      var entries = [];
+      var featureSuggestions = [];
+      var favorites = [];
+      var activeLocation = null;
+      var activeCategory = "";
+      var editingLocationId = null;
+      var editingEntryId = null;
+      var activeMapTrigger = null;
+      var favoriteStorageAvailable = true;
+      var locationStatus = document.getElementById("locationStatus");
+
+      function isConfigured() {
+        return SUPABASE_URL.indexOf("https://") === 0 &&
+          SUPABASE_URL.indexOf("YOUR_") === -1 &&
+          SUPABASE_PUBLISHABLE_KEY.indexOf("YOUR_") === -1 &&
+          SUPABASE_PUBLISHABLE_KEY.length > 0;
+      }
+
+      function showPage(pageId) {
+        document.querySelectorAll(".page").forEach(function (page) {
+          page.classList.toggle("active", page.id === pageId);
+        });
+        window.scrollTo(0, 0);
+      }
+
+      function showStatus(message, isError) {
+        locationStatus.textContent = message;
+        locationStatus.classList.toggle("error", Boolean(isError));
+      }
+
+      function showEntryStatus(message, isError) {
+        var status = document.getElementById("entryStatus");
+        status.textContent = message;
+        status.classList.toggle("error", Boolean(isError));
+      }
+
+      function showFeatureSuggestionStatus(message, isError) {
+        var status = document.getElementById("featureSuggestionStatus");
+        status.textContent = message;
+        status.classList.toggle("error", Boolean(isError));
+      }
+
+      function readFavorites() {
+        try {
+          var saved = window.localStorage.getItem(FAVORITES_KEY);
+          if (saved === null) return;
+          var parsed = JSON.parse(saved);
+          if (!Array.isArray(parsed)) throw new Error("Saved favourites have an unexpected format.");
+          favorites = parsed;
+        } catch (error) {
+          favoriteStorageAvailable = false;
+          showStatus("Favourites could not be loaded or saved on this phone.", true);
+          console.error("Could not load favourites:", error);
+        }
+      }
+
+      function saveFavorites() {
+        if (!favoriteStorageAvailable) return false;
+        try {
+          window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favorites));
+          return true;
+        } catch (error) {
+          favoriteStorageAvailable = false;
+          console.error("Could not save favourites:", error);
+          return false;
+        }
+      }
+
+      function openLocationForm(location) {
+        editingLocationId = location ? location.id : null;
+        document.getElementById("locationName").value = location ? location.name : "";
+        document.getElementById("locationFormTitle").textContent = location ? "Edit location" : "Add a location";
+        document.getElementById("submitLocation").textContent = location ? "Save changes" : "Add location";
+        document.getElementById("locationForm").hidden = false;
+        document.getElementById("locationName").focus();
+      }
+
+      function closeLocationForm() {
+        editingLocationId = null;
+        document.getElementById("locationForm").reset();
+        document.getElementById("locationForm").hidden = true;
+        document.getElementById("locationFormTitle").textContent = "Add a location";
+        document.getElementById("submitLocation").textContent = "Add location";
+      }
+
+      async function requestDatabase(path, options) {
+        if (!isConfigured()) {
+          throw new Error("Supabase is not configured. Add the project URL and publishable key.");
+        }
+        var headers = {
+          "apikey": SUPABASE_PUBLISHABLE_KEY,
+          "Authorization": "Bearer " + SUPABASE_PUBLISHABLE_KEY,
+          "Accept": "application/json"
+        };
+        var requestOptions = options || {};
+        if (requestOptions.body) {
+          headers["Content-Type"] = "application/json";
+          headers["Prefer"] = "return=representation";
+        }
+
+        var response = await fetch(SUPABASE_URL.replace(/\/$/, "") + "/rest/v1/" + path, {
+          method: requestOptions.method || "GET",
+          headers: headers,
+          body: requestOptions.body
+        });
+        var responseText = await response.text();
+        if (!response.ok) {
+          var message = responseText || ("HTTP " + response.status);
+          try {
+            var errorBody = JSON.parse(responseText);
+            message = errorBody.message || errorBody.details || message;
+          } catch (parseError) {
+            // Keep the response text when the server does not return JSON.
+          }
+          throw new Error(message);
+        }
+        return responseText ? JSON.parse(responseText) : [];
+      }
+
+      function sortLocations(items) {
+        return items.slice().sort(function (left, right) {
+          var leftFavorite = favorites.indexOf(left.id) !== -1;
+          var rightFavorite = favorites.indexOf(right.id) !== -1;
+          if (leftFavorite !== rightFavorite) return leftFavorite ? -1 : 1;
+          return left.name.localeCompare(right.name);
+        });
+      }
+
+      function renderFeatureSuggestions() {
+        var list = document.getElementById("featureSuggestionList");
+        list.replaceChildren();
+        if (featureSuggestions.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No feature suggestions yet. Add the first one above.";
+          list.appendChild(empty);
+          return;
+        }
+
+        featureSuggestions.forEach(function (item) {
+          var card = document.createElement("div");
+          card.className = "suggestion-card";
+          card.textContent = item.suggestion;
+          list.appendChild(card);
+        });
+      }
+
+      async function loadFeatureSuggestions() {
+        showFeatureSuggestionStatus("Loading feature suggestions...");
+        try {
+          var result = await requestDatabase("driving_feature_suggestions?select=id,suggestion,created_at&order=created_at.desc");
+          if (!Array.isArray(result) || result.some(function (item) { return !item || typeof item.suggestion !== "string"; })) {
+            throw new Error("The feature suggestion list returned an unexpected response.");
+          }
+          featureSuggestions = result;
+          renderFeatureSuggestions();
+          showFeatureSuggestionStatus(featureSuggestions.length ? "Shared feature suggestions are up to date." : "");
+        } catch (error) {
+          document.getElementById("featureSuggestionList").replaceChildren();
+          showFeatureSuggestionStatus("Couldn't load feature suggestions. " + error.message, true);
+          console.error("Could not load feature suggestions:", error);
+        }
+      }
+
+      function renderLocations() {
+        var list = document.getElementById("locationList");
+        list.replaceChildren();
+        if (locations.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No locations have been added yet. Choose “Add Location” to create the first one.";
+          list.appendChild(empty);
+          return;
+        }
+
+        sortLocations(locations).forEach(function (location) {
+          var entry = document.createElement("div");
+          entry.className = "location-entry";
+          var button = document.createElement("button");
+          button.className = "location-button";
+          button.type = "button";
+          var label = document.createElement("span");
+          label.textContent = location.name;
+          var arrow = document.createElement("span");
+          arrow.textContent = "›";
+          button.append(label, arrow);
+          button.addEventListener("click", function () {
+            activeLocation = location;
+            document.getElementById("selectedLocationName").textContent = location.name;
+            document.querySelectorAll("[data-category]").forEach(function (categoryButton) {
+              categoryButton.classList.remove("selected");
+              categoryButton.setAttribute("aria-pressed", "false");
+            });
+            document.getElementById("categorySelection").textContent = "";
+            showPage("locationCategoriesPage");
+          });
+
+          var editButton = document.createElement("button");
+          editButton.className = "secondary entry-edit-button";
+          editButton.type = "button";
+          editButton.textContent = "Edit";
+          editButton.setAttribute("aria-label", "Edit location " + location.name);
+          editButton.addEventListener("click", function () { openLocationForm(location); });
+
+          var favorite = document.createElement("button");
+          var isFavorite = favorites.indexOf(location.id) !== -1;
+          favorite.className = "favorite-button";
+          favorite.type = "button";
+          favorite.textContent = isFavorite ? "★" : "☆";
+          favorite.setAttribute("aria-label", (isFavorite ? "Remove " : "Add ") + location.name + (isFavorite ? " from" : " to") + " favourites");
+          favorite.setAttribute("aria-pressed", String(isFavorite));
+          favorite.title = isFavorite ? "Remove from favourites" : "Add to favourites";
+          favorite.addEventListener("click", function () {
+            var oldFavorites = favorites.slice();
+            if (isFavorite) {
+              favorites = favorites.filter(function (id) { return id !== location.id; });
+            } else {
+              favorites.push(location.id);
+            }
+            if (!saveFavorites()) {
+              favorites = oldFavorites;
+              showStatus("Favourites can't be saved on this phone. Check browser storage settings.", true);
+            } else {
+              showStatus(isFavorite ? "Removed from this phone's favourites." : "Added to this phone's favourites.");
+            }
+            renderLocations();
+          });
+
+          entry.appendChild(button);
+          entry.appendChild(editButton);
+          entry.appendChild(favorite);
+          list.appendChild(entry);
+        });
+      }
+
+      async function loadLocations() {
+        var refreshButton = document.getElementById("refreshLocations");
+        refreshButton.disabled = true;
+        showStatus("Loading shared locations...");
+        try {
+          var result = await requestDatabase("driving_locations?select=id,name&order=name.asc");
+          if (!Array.isArray(result)) throw new Error("The shared location list returned an unexpected response.");
+          locations = result;
+          renderLocations();
+          showStatus(locations.length ? "Shared locations are up to date." : "No shared locations yet. Add the first one.");
+        } catch (error) {
+          document.getElementById("locationList").replaceChildren();
+          showStatus("Couldn't load shared locations. " + error.message, true);
+          console.error("Could not load shared locations:", error);
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      function renderEntries() {
+        var list = document.getElementById("entryList");
+        list.replaceChildren();
+        if (entries.length === 0) {
+          var empty = document.createElement("div");
+          empty.className = "empty";
+          empty.textContent = "No addresses here yet. Choose “Add " + categoryLabel(activeCategory) + " Location” to add one.";
+          list.appendChild(empty);
+          return;
+        }
+
+        entries.forEach(function (entry) {
+          var row = document.createElement("div");
+          row.className = "address-entry";
+          var button = document.createElement("button");
+          button.className = "address-button";
+          button.type = "button";
+          var address = document.createElement("span");
+          address.textContent = entry.address;
+          var hint = document.createElement("span");
+          hint.className = "address-hint";
+          hint.textContent = "Open map options";
+          button.append(address, hint);
+          button.addEventListener("click", function () { openMapChooser(entry.address, button); });
+
+          var editButton = document.createElement("button");
+          editButton.className = "secondary entry-edit-button";
+          editButton.type = "button";
+          editButton.textContent = "Edit";
+          editButton.setAttribute("aria-label", "Edit address " + entry.address);
+          editButton.addEventListener("click", function () { openEntryForm(entry); });
+
+          row.append(button, editButton);
+          list.appendChild(row);
+        });
+      }
+
+      function openEntryForm(entry) {
+        var singular = categoryLabel(activeCategory);
+        editingEntryId = entry ? entry.id : null;
+        document.getElementById("entryAddress").value = entry ? entry.address : "";
+        document.getElementById("entryFormTitle").textContent = entry ? "Edit " + singular + " Location" : "Add " + singular + " Location";
+        document.getElementById("submitEntry").textContent = entry ? "Save changes" : "Add address";
+        document.getElementById("entryForm").hidden = false;
+        document.getElementById("entryAddress").focus();
+      }
+
+      function closeEntryForm() {
+        editingEntryId = null;
+        document.getElementById("entryForm").reset();
+        document.getElementById("entryForm").hidden = true;
+        document.getElementById("submitEntry").textContent = "Add address";
+      }
+
+      async function loadEntries() {
+        if (!activeLocation || !activeCategory) return;
+        var refreshButton = document.getElementById("refreshEntries");
+        refreshButton.disabled = true;
+        showEntryStatus("Loading addresses...");
+        try {
+          var query = "select=id,address&location_id=eq." + encodeURIComponent(activeLocation.id) +
+            "&category=eq." + encodeURIComponent(activeCategory) + "&order=address.asc";
+          var result = await requestDatabase("driving_location_entries?" + query);
+          if (!Array.isArray(result)) throw new Error("The address list returned an unexpected response.");
+          entries = result;
+          renderEntries();
+          showEntryStatus(entries.length ? entries.length + " address" + (entries.length === 1 ? "" : "es") + " available." : "No addresses yet. Add one to get started.");
+        } catch (error) {
+          document.getElementById("entryList").replaceChildren();
+          showEntryStatus("Couldn't load addresses. " + error.message, true);
+          console.error("Could not load location addresses:", error);
+        } finally {
+          refreshButton.disabled = false;
+        }
+      }
+
+      function openMapChooser(address, trigger) {
+        var query = encodeURIComponent(address);
+        document.getElementById("mapAddress").textContent = address;
+        document.getElementById("googleMapsLink").href = "https://www.google.com/maps/search/?api=1&query=" + query;
+        document.getElementById("wazeLink").href = "https://waze.com/ul?q=" + query + "&navigate=yes";
+        document.getElementById("appleMapsLink").href = "https://maps.apple.com/?q=" + query;
+        document.getElementById("what3WordsLink").href = "https://what3words.com/?q=" + query;
+        activeMapTrigger = trigger;
+        document.getElementById("mapChooser").hidden = false;
+        document.getElementById("closeMapChooser").focus();
+      }
+
+      function closeMapChooser() {
+        document.getElementById("mapChooser").hidden = true;
+        if (activeMapTrigger) activeMapTrigger.focus();
+        activeMapTrigger = null;
+      }
+
+      function categoryLabel(category) {
+        return category === "20mph Zone" ? "20mph Zone" : category.replace(/s$/, "");
+      }
+
+      function openCategory(category) {
+        if (!activeLocation || CATEGORIES.indexOf(category) === -1) return;
+        activeCategory = category;
+        var singular = categoryLabel(category);
+        document.getElementById("entryCategoryLabel").textContent = category;
+        document.getElementById("locationEntriesTitle").textContent = singular + " Locations";
+        document.getElementById("entryLocationLabel").textContent = "For " + activeLocation.name;
+        document.getElementById("showAddEntry").textContent = "＋ Add " + singular + " Location";
+        document.getElementById("entryFormTitle").textContent = "Add " + singular + " Location";
+        document.getElementById("entryStatus").textContent = "";
+        closeEntryForm();
+        showPage("locationEntriesPage");
+        loadEntries();
+      }
+
+      document.querySelectorAll("[data-page]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          var pageId = button.getAttribute("data-page");
+          showPage(pageId);
+          if (pageId === "locationsPage") loadLocations();
+          if (pageId === "featuresPage") loadFeatureSuggestions();
+        });
+      });
+
+      document.getElementById("homeButton").addEventListener("click", function () { showPage("welcomePage"); });
+
+      document.getElementById("resetChecklist").addEventListener("click", function () {
+        document.querySelectorAll(".check-list input[type='checkbox']").forEach(function (checkbox) {
+          checkbox.checked = false;
+        });
+      });
+
+      document.getElementById("featureSuggestionForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var input = document.getElementById("featureSuggestion");
+        var suggestion = input.value.trim();
+        var submitButton = document.getElementById("submitFeatureSuggestion");
+        if (!suggestion) return;
+        if (suggestion.length > MAX_SUGGESTION_LENGTH) {
+          showFeatureSuggestionStatus("Suggestions must be 1000 characters or fewer.", true);
+          return;
+        }
+
+        submitButton.disabled = true;
+        showFeatureSuggestionStatus("Adding your suggestion...");
+        try {
+          var result = await requestDatabase("driving_feature_suggestions", {
+            method: "POST",
+            body: JSON.stringify({ suggestion: suggestion })
+          });
+          if (!Array.isArray(result) || result.length !== 1 || typeof result[0].suggestion !== "string") {
+            throw new Error("The suggestion was not confirmed by the shared database.");
+          }
+          featureSuggestions.unshift(result[0]);
+          renderFeatureSuggestions();
+          input.value = "";
+          showFeatureSuggestionStatus("Suggestion added to the shared list.");
+        } catch (error) {
+          showFeatureSuggestionStatus("Couldn't add your suggestion. " + error.message, true);
+          console.error("Could not add feature suggestion:", error);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.getElementById("showAddLocation").addEventListener("click", function () {
+        openLocationForm(null);
+      });
+
+      document.getElementById("cancelAddLocation").addEventListener("click", function () {
+        closeLocationForm();
+      });
+
+      document.getElementById("refreshLocations").addEventListener("click", loadLocations);
+      document.getElementById("backToLocations").addEventListener("click", function () {
+        showPage("locationsPage");
+        loadLocations();
+      });
+
+      document.getElementById("locationForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        var input = document.getElementById("locationName");
+        var name = input.value.trim();
+        var submitButton = document.getElementById("submitLocation");
+        if (!name) return;
+        var isEditing = editingLocationId !== null;
+
+        submitButton.disabled = true;
+        showStatus(isEditing ? "Saving location changes..." : "Adding location...");
+        try {
+          var savedLocation;
+          if (isEditing) {
+            var updatedResult = await requestDatabase("driving_locations?id=eq." + encodeURIComponent(editingLocationId), {
+              method: "PATCH",
+              body: JSON.stringify({ name: name })
+            });
+            if (!Array.isArray(updatedResult) || updatedResult.length !== 1) {
+              throw new Error("The location was not confirmed by the shared database.");
+            }
+            savedLocation = updatedResult[0];
+          } else {
+            var result = await requestDatabase("driving_locations", {
+              method: "POST",
+              body: JSON.stringify({ name: name })
+            });
+            if (!Array.isArray(result) || result.length !== 1) {
+              throw new Error("The location was not confirmed by the shared database.");
+            }
+            savedLocation = result[0];
+          }
+          if (isEditing) {
+            locations = locations.map(function (location) {
+              return location.id === editingLocationId ? savedLocation : location;
+            });
+            if (activeLocation && activeLocation.id === editingLocationId) activeLocation = savedLocation;
+          } else {
+            locations.push(savedLocation);
+          }
+          renderLocations();
+          closeLocationForm();
+          showStatus(isEditing ? "Location name updated." : "Location added to the shared list.");
+        } catch (error) {
+          var duplicate = /duplicate|unique|already exists/i.test(error.message);
+          showStatus(duplicate ? "That location name already exists." : "Couldn't save the location. " + error.message, true);
+          console.error("Could not save shared location:", error);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.querySelectorAll("[data-category]").forEach(function (button) {
+        button.addEventListener("click", function () {
+          document.querySelectorAll("[data-category]").forEach(function (categoryButton) {
+            categoryButton.classList.remove("selected");
+            categoryButton.setAttribute("aria-pressed", "false");
+          });
+          button.classList.add("selected");
+          button.setAttribute("aria-pressed", "true");
+          document.getElementById("categorySelection").textContent = button.getAttribute("data-category") + " selected for " + document.getElementById("selectedLocationName").textContent + ".";
+          openCategory(button.getAttribute("data-category"));
+        });
+      });
+
+      document.getElementById("backToCategories").addEventListener("click", function () {
+        showPage("locationCategoriesPage");
+      });
+
+      document.getElementById("refreshEntries").addEventListener("click", loadEntries);
+
+      document.getElementById("showAddEntry").addEventListener("click", function () {
+        openEntryForm(null);
+      });
+
+      document.getElementById("cancelAddEntry").addEventListener("click", function () {
+        closeEntryForm();
+      });
+
+      document.getElementById("entryForm").addEventListener("submit", async function (event) {
+        event.preventDefault();
+        if (!activeLocation || !activeCategory) return;
+        var input = document.getElementById("entryAddress");
+        var address = input.value.trim();
+        var submitButton = document.getElementById("submitEntry");
+        if (!address) return;
+        var isEditing = editingEntryId !== null;
+
+        submitButton.disabled = true;
+        showEntryStatus(isEditing ? "Saving address changes..." : "Adding address...");
+        try {
+          var savedEntry;
+          if (isEditing) {
+            var updatedResult = await requestDatabase("driving_location_entries?id=eq." + encodeURIComponent(editingEntryId), {
+              method: "PATCH",
+              body: JSON.stringify({ address: address })
+            });
+            if (!Array.isArray(updatedResult) || updatedResult.length !== 1) {
+              throw new Error("The address was not confirmed by the shared database.");
+            }
+            savedEntry = updatedResult[0];
+          } else {
+            var result = await requestDatabase("driving_location_entries", {
+              method: "POST",
+              body: JSON.stringify({
+                location_id: activeLocation.id,
+                category: activeCategory,
+                address: address
+              })
+            });
+            if (!Array.isArray(result) || result.length !== 1) {
+              throw new Error("The address was not confirmed by the shared database.");
+            }
+            savedEntry = result[0];
+          }
+          if (isEditing) {
+            entries = entries.map(function (entry) {
+              return entry.id === editingEntryId ? savedEntry : entry;
+            });
+          } else {
+            entries.push(savedEntry);
+          }
+          entries.sort(function (left, right) { return left.address.localeCompare(right.address); });
+          renderEntries();
+          closeEntryForm();
+          showEntryStatus(isEditing ? "Address updated." : "Address added to the shared list.");
+        } catch (error) {
+          var duplicate = /duplicate|unique|already exists/i.test(error.message);
+          showEntryStatus(duplicate ? error.message : "Couldn't add the address. " + error.message, true);
+          console.error("Could not add location address:", error);
+        } finally {
+          submitButton.disabled = false;
+        }
+      });
+
+      document.querySelectorAll("[data-category]").forEach(function (button) {
+        button.setAttribute("aria-pressed", "false");
+      });
+
+      document.getElementById("closeMapChooser").addEventListener("click", closeMapChooser);
+      document.getElementById("mapChooser").addEventListener("click", function (event) {
+        if (event.target === event.currentTarget) closeMapChooser();
+      });
+      document.addEventListener("keydown", function (event) {
+        if (event.key === "Escape" && !document.getElementById("mapChooser").hidden) closeMapChooser();
+      });
+
+      readFavorites();
+    }());
+  </script>
+</body>
+</html>
