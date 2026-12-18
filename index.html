@@ -4,7 +4,13 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#153a35">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Driving Helper">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <title>Driving Instructor Helper</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="icon" type="image/svg+xml" href="./icons/map-pin.svg">
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-180.png">
   <style>
     :root {
       color-scheme: light;
@@ -1093,6 +1099,11 @@
       });
 
       readFavorites();
+      if ("serviceWorker" in navigator) {
+        navigator.serviceWorker.register("./service-worker.js").catch(function (error) {
+          console.error("Could not register the app service worker:", error);
+        });
+      }
     }());
   </script>
 </body>
